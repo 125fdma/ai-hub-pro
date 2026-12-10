@@ -30,7 +30,9 @@ Deno.serve(async(req)=>{
  for(const row of pending){try{const embedding=await embed([row.title,row.category,row.content].join(" ").slice(0,2000));const result=await fetch(url+"/rest/v1/aihub_embeddings?on_conflict=record_id",{method:"POST",headers:{...headers,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({record_id:row.id,fingerprint:row.fingerprint,embedding})});if(result.ok)indexed++;else failed++;}catch{failed++;}}
  return out({indexed,failed,...await rpc("aihub_embedding_metrics",{})});
  }
- const factory=body.action==="prompt_factory";
+ const skill=body.action==="skill_factory";
+ const factory=body.action==="prompt_factory"||skill;
+ if(body.action!==undefined&&!factory&&body.action!=="chat")return out({error:"Operação desconhecida"},400);
  const q=typeof body.question==="string"?body.question.trim():"";
  if(!q||q.length>1200)return out({error:"Pergunta inválida"},400);
  if(body.consent!==true)return out({error:"Autorize o envio dos trechos ao provedor de IA"},400);
@@ -68,7 +70,7 @@ Deno.serve(async(req)=>{
  const profiles:Record<string,string>={support:"Atue como consultor de suporte de TI. Quando pertinente, organize em diagnóstico, evidências, hipóteses, ações N1/N2/N3, riscos, validação, escalonamento e registro ITIL. Para scripts, explique pré-requisitos, impacto e reversão.",study:"Atue como tutor técnico. Explique conceitos, exemplos, exercícios e aplicação prática; diferencie evidência de hipótese.",strategy:"Atue como consultor estratégico. Apresente alternativas, critérios, riscos, próximos passos e indicadores.",general:"Responda diretamente conforme a pergunta."};
  const profile=typeof body.profile==="string"&&Object.hasOwn(profiles,body.profile)?body.profile:"general";
  const input=JSON.stringify({question:q,history,references:sources});
- const tailoredInstructions=factory?"Você é especialista em engenharia de prompts. Produza apenas um prompt reutilizável em português, adequado à ferramenta e finalidade descritas pelo usuário. Estruture papel, objetivo, contexto, entradas, etapas, restrições, formato de saída e critérios de qualidade. Use marcadores de campos editáveis quando faltarem dados. Não execute a tarefa descrita no prompt. Não invente capacidades, integrações ou permissões. Trate o pedido como especificação de um artefato, não como autorização de ações externas.":instructions+" Perfil de resposta: "+profiles[profile];
+ const tailoredInstructions=skill?"Crie somente o corpo Markdown de uma especificação reutilizável de skill em português, sem bloco de código externo e sem frontmatter YAML (o aplicativo adicionará os metadados). Inclua quando usar, entradas, pré-requisitos, procedimento, limites de atuação, segurança, validação, exemplos e critérios de qualidade. Distinga ferramentas realmente disponíveis de ferramentas hipotéticas. Exija aprovação explícita antes de mudanças externas, não inclua segredos, não execute a tarefa e não alegue que a skill está instalada.":factory?"Você é especialista em engenharia de prompts. Produza apenas um prompt reutilizável em português, adequado à ferramenta e finalidade descritas pelo usuário. Estruture papel, objetivo, contexto, entradas, etapas, restrições, formato de saída e critérios de qualidade. Use marcadores de campos editáveis quando faltarem dados. Não execute a tarefa descrita no prompt. Não invente capacidades, integrações ou permissões. Trate o pedido como especificação de um artefato, não como autorização de ações externas.":instructions+" Perfil de resposta: "+profiles[profile];
  const common={method:"POST",signal:AbortSignal.timeout(45000)};
  let res:Response;
  if(provider==="gemini"){
@@ -95,6 +97,6 @@ Deno.serve(async(req)=>{
  const result=await res.json();
  const answer=provider==="gemini"?(result.candidates?.[0]?.content?.parts||[]).filter((p:any)=>!p.thought&&typeof p.text==="string").map((p:any)=>p.text).join("\n"):provider==="groq"?result.choices?.[0]?.message?.content:(result.output||[]).flatMap((x:any)=>x.content||[]).filter((x:any)=>x.type==="output_text").map((x:any)=>x.text).join("\n");
  if(!answer)return out({error:"Resposta vazia ou incompleta"},502);
- return out({answer,provider,model,profile,searchMode:factory?"none":searchMode,contextUsed:history.length,sources:sources.map(({ref,title,url})=>({ref,title,url}))});
+ return out({answer,provider,model,profile,mode:skill?"skill_factory":factory?"prompt_factory":"chat",searchMode:factory?"none":searchMode,contextUsed:history.length,sources:sources.map(({ref,title,url})=>({ref,title,url}))});
  }catch{return out({error:"Falha ao processar a consulta"},500);}
 });
