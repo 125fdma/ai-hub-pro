@@ -1,5 +1,5 @@
 // Deploy as a Supabase Edge Function named aihub-chat.
-// Configure OPENAI_API_KEY and AIHUB_MODEL as server-side secrets.
+// Only Groq and Gemini are supported.
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 let embeddingSession: Supabase.ai.Session | undefined;
 async function embed(text:string){const v=Array.from(await (embeddingSession??=new Supabase.ai.Session('gte-small')).run(text,{mean_pool:true,normalize:true}) as ArrayLike<number>);if(v.length!==384||v.some(n=>!Number.isFinite(n)))throw Error("Invalid embedding");return v;}
@@ -24,19 +24,19 @@ Deno.serve(async(req)=>{
  const raw=await req.text();if(raw.length>24000)return out({error:"Pergunta muito longa"},400);
  let body;try{body=JSON.parse(raw)}catch{return out({error:"JSON inválido"},400)}if(!body||typeof body!=="object"||Array.isArray(body))return out({error:"Requisição inválida"},400);
  const rpc=async(name:string,args:unknown)=>{const response=await fetch(url+"/rest/v1/rpc/"+name,{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify(args)});if(!response.ok)throw Error("RPC unavailable");return response.json();};
- if(body.action==="capabilities")return out({version:"11.3",providerDiagnostics:true,compare:true,isolatedModes:["prompt_factory","skill_factory","troubleshooting","compare"],providers:{groq:!!Deno.env.get("GROQ_API_KEY"),gemini:!!Deno.env.get("GEMINI_API_KEY"),openai:!!Deno.env.get("OPENAI_API_KEY")}});
+ if(body.action==="capabilities")return out({version:"11.3.2",providerDiagnostics:true,compare:true,isolatedModes:["prompt_factory","skill_factory","troubleshooting","compare"],providers:{groq:!!Deno.env.get("GROQ_API_KEY"),gemini:!!Deno.env.get("GEMINI_API_KEY")}});
  if(body.action==="health"){const checks:Record<string,boolean>={};for(const [name,path] of [["records","/rest/v1/aihub_records?select=id&limit=1"],["history","/rest/v1/aihub_chat_history?select=id&limit=1"]]){try{checks[name]=(await fetch(url+path,{headers})).ok}catch{checks[name]=false}}
  let index=null;try{index=await rpc("aihub_embedding_metrics",{});checks.semantic=true}catch{checks.semantic=false}
- return out({version:"11.3",checks,index,providers:{groq:!!Deno.env.get("GROQ_API_KEY"),gemini:!!Deno.env.get("GEMINI_API_KEY"),openai:!!Deno.env.get("OPENAI_API_KEY")}});}
+ return out({version:"11.3.2",checks,index,providers:{groq:!!Deno.env.get("GROQ_API_KEY"),gemini:!!Deno.env.get("GEMINI_API_KEY")}});}
  if(body.action==="provider_models"){
  const p=body.provider;
- if(!["groq","gemini","openai"].includes(p)||body.consent!==true)return out({error:"Selecione e autorize o provedor"},400);
- const cfg=p==="gemini"?["GEMINI_API_KEY","GEMINI_MODEL","gemini-2.5-flash"]:p==="groq"?["GROQ_API_KEY","GROQ_MODEL","openai/gpt-oss-20b"]:["OPENAI_API_KEY","AIHUB_MODEL","gpt-5.4-mini"];
+ if(!["groq","gemini"].includes(p)||body.consent!==true)return out({error:"Selecione e autorize o provedor"},400);
+ const cfg=p==="gemini"?["GEMINI_API_KEY","GEMINI_MODEL","gemini-3.5-flash-lite"]:["GROQ_API_KEY","GROQ_MODEL","openai/gpt-oss-20b"];
  const secret=Deno.env.get(cfg[0]),configured=Deno.env.get(cfg[1])||cfg[2];
  if(!secret)return out({error:"Chave ausente"},503);
  const started=performance.now();let models:string[]=[];let page="",truncated=false;
  try{for(let i=0;i<5;i++){
- const endpoint=p==="gemini"?"https://generativelanguage.googleapis.com/v1beta/models?pageSize=100"+(page?"&pageToken="+encodeURIComponent(page):""):p==="groq"?"https://api.groq.com/openai/v1/models":"https://api.openai.com/v1/models";
+ const endpoint=p==="gemini"?"https://generativelanguage.googleapis.com/v1beta/models?pageSize=100"+(page?"&pageToken="+encodeURIComponent(page):""):"https://api.groq.com/openai/v1/models";
  const response=await fetch(endpoint,{headers:p==="gemini"?{"x-goog-api-key":secret}:{Authorization:"Bearer "+secret},signal:AbortSignal.timeout(12000)});
  const data=await response.json();
  if(!response.ok){const code=String(data.error?.status||data.error?.code||"");return out({provider:p,configured,http:response.status,code:/^[A-Za-z0-9_]{1,80}$/.test(code)?code:"",models:[],ms:Math.round(performance.now()-started),ok:false});}
@@ -69,8 +69,8 @@ Deno.serve(async(req)=>{
  history.push({question:turn.question,answer:turn.answer});
  }}
  const provider=body.provider;
- if(!["gemini","groq","openai"].includes(provider))return out({error:"Selecione um provedor atualizado no painel"},400);
- const cfg=provider==="gemini"?["GEMINI_API_KEY","GEMINI_MODEL","gemini-2.5-flash"]:provider==="groq"?["GROQ_API_KEY","GROQ_MODEL","openai/gpt-oss-20b"]:["OPENAI_API_KEY","AIHUB_MODEL","gpt-5.4-mini"];
+ if(!["gemini","groq"].includes(provider))return out({error:"Selecione um provedor atualizado no painel"},400);
+ const cfg=provider==="gemini"?["GEMINI_API_KEY","GEMINI_MODEL","gemini-3.5-flash-lite"]:["GROQ_API_KEY","GROQ_MODEL","openai/gpt-oss-20b"];
  const api=Deno.env.get(cfg[0]),model=Deno.env.get(cfg[1])||cfg[2];
  if(!api)return out({error:"Provedor não configurado: "+provider},503);
  if(!/^[a-zA-Z0-9._/-]+$/.test(model))return out({error:"Modelo inválido"},503);
@@ -100,10 +100,8 @@ Deno.serve(async(req)=>{
  let res:Response;
  if(provider==="gemini"){
  res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{...common,headers:{"x-goog-api-key":api,"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:tailoredInstructions}]},contents:[{role:"user",parts:[{text:input}]}],generationConfig:{maxOutputTokens:1800}})});
- }else if(provider==="groq"){
- res=await fetch("https://api.groq.com/openai/v1/chat/completions",{...common,headers:{Authorization:"Bearer "+api,"Content-Type":"application/json"},body:JSON.stringify({model,messages:[{role:"system",content:tailoredInstructions},{role:"user",content:input}],max_completion_tokens:1800})});
  }else{
- res=await fetch("https://api.openai.com/v1/responses",{...common,headers:{Authorization:"Bearer "+api,"Content-Type":"application/json"},body:JSON.stringify({model,store:false,max_output_tokens:1200,instructions:tailoredInstructions,input})});
+ res=await fetch("https://api.groq.com/openai/v1/chat/completions",{...common,headers:{Authorization:"Bearer "+api,"Content-Type":"application/json"},body:JSON.stringify({model,messages:[{role:"system",content:tailoredInstructions},{role:"user",content:input}],max_completion_tokens:1800})});
  }
  if(!res.ok){
  const hint=res.status===429?"Limite ou créditos insuficientes":res.status===401||res.status===403?"Chave ou permissão inválida":res.status===404?"Modelo indisponível":"Falha do provedor";
@@ -120,7 +118,7 @@ Deno.serve(async(req)=>{
  return out({error:provider+": "+hint+" (HTTP "+res.status+")"+(diagnostic?" · "+diagnostic:"")+". Nenhum outro provedor foi acionado."},502);
  }
  const result=await res.json();
- const answer=provider==="gemini"?(result.candidates?.[0]?.content?.parts||[]).filter((p:any)=>!p.thought&&typeof p.text==="string").map((p:any)=>p.text).join("\n"):provider==="groq"?result.choices?.[0]?.message?.content:(result.output||[]).flatMap((x:any)=>x.content||[]).filter((x:any)=>x.type==="output_text").map((x:any)=>x.text).join("\n");
+ const answer=provider==="gemini"?(result.candidates?.[0]?.content?.parts||[]).filter((p:any)=>!p.thought&&typeof p.text==="string").map((p:any)=>p.text).join("\n"):result.choices?.[0]?.message?.content;
  if(!answer)return out({error:"Resposta vazia ou incompleta"},502);
  return out({answer,provider,model,profile,mode:compare?"compare":troubleshooting?"troubleshooting":skill?"skill_factory":factory?"prompt_factory":"chat",searchMode:factory?"none":searchMode,contextUsed:history.length,sources:sources.map(({ref,title,url})=>({ref,title,url}))});
  }catch{return out({error:"Falha ao processar a consulta"},500);}
