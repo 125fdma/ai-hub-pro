@@ -1,0 +1,589 @@
+{
+  "version": 3,
+  "records": [
+    {
+      "id": "kb3-0",
+      "name": "Outlook não abre ou trava",
+      "category": "Suporte TI",
+      "description": "Teste outlook.exe /safe no Outlook clássico; se abrir, investigue suplementos. Verifique atualização e perfil sem apagar PST/OST. Confirme o tipo de Outlook antes de executar.\nPalavras-chave: outlook perfil suplemento office iniciar",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/outlook/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-1",
+      "name": "Teams sem notificações de aprovação",
+      "category": "Suporte TI",
+      "description": "Confira se o aplicativo Aprovações está disponível, preferências de notificações e histórico do fluxo. Compare com usuário funcional e encaminhe políticas ao administrador.\nPalavras-chave: teams approvals power automate notificacao fluxo",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/microsoftteams/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-2",
+      "name": "VPN não conecta",
+      "category": "Suporte TI",
+      "description": "Registre código de erro, teste internet e DNS, confirme horário e certificado, compare outra rede autorizada. Não desative controles de segurança.\nPalavras-chave: vpn rede erro conexão remoto",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-3",
+      "name": "BitLocker pede recuperação",
+      "category": "Suporte TI",
+      "description": "Confirme identidade e obtenha chave pelo processo corporativo autorizado. Registre mudanças recentes; não limpe TPM nem altere Secure Boot sem aprovação.\nPalavras-chave: bitlocker boot chave bios tpm",
+      "url": "https://learn.microsoft.com/troubleshoot/mem/intune/device-protection/troubleshoot-bitlocker-admin-center",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-4",
+      "name": "Impressora offline ou fila parada",
+      "category": "Suporte TI",
+      "description": "Verifique conexão, status e fila, teste página local e confirme driver. Reiniciar spooler somente após avaliar impacto e autorização.\nPalavras-chave: impressora impressão spooler fila printer",
+      "url": "https://support.microsoft.com/windows",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-5",
+      "name": "DNS não resolve nomes",
+      "category": "Suporte TI",
+      "description": "Compare resolução com nslookup e Resolve-DnsName; verifique configuração IP e DNS corporativo. Não substitua DNS corporativo sem autorização.\nPalavras-chave: dns internet rede nslookup",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-6",
+      "name": "Windows lento",
+      "category": "Suporte TI",
+      "description": "Observe CPU, memória e disco no Gerenciador de Tarefas; correlacione horários, atualizações e logs; não encerre serviços críticos indiscriminadamente.\nPalavras-chave: windows lentidão desempenho cpu disco memória",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-7",
+      "name": "OneDrive não sincroniza",
+      "category": "Suporte TI",
+      "description": "Verifique status do cliente, espaço disponível, conta e erros de nomes de arquivos. Preserve arquivos locais antes de redefinir cliente.\nPalavras-chave: onedrive sync arquivos sincronização",
+      "url": "https://support.microsoft.com/onedrive",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-8",
+      "name": "Intune dispositivo não conforme",
+      "category": "Suporte TI",
+      "description": "Confira último check-in, política aplicada e requisito específico no portal autorizado; sincronize conforme procedimento e escale política ao N3.\nPalavras-chave: intune mdm compliance conformidade zebra",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/ref-windows-settings",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-9",
+      "name": "MFA e login Entra",
+      "category": "Suporte TI",
+      "description": "Identifique código de erro e horário; administrador autorizado consulta logs de entrada e políticas de acesso condicional. Nunca solicite código MFA.\nPalavras-chave: mfa entra login autenticação ad senha",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-10",
+      "name": "Dell diagnóstico de hardware",
+      "category": "Suporte TI",
+      "description": "Identifique modelo e service tag no ambiente autorizado; execute diagnóstico oficial e registre código de erro. Não atualize firmware sem avaliar BitLocker e energia.\nPalavras-chave: dell notebook bios hardware bateria",
+      "url": "https://www.dell.com/support/home/pt-br",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-11",
+      "name": "Zebra coletor e scanner",
+      "category": "Suporte TI",
+      "description": "Identifique modelo, versão Android e perfil DataWedge; teste leitura em aplicação autorizada e verifique configuração MDM.\nPalavras-chave: zebra coletor scanner android datawedge mdm",
+      "url": "https://techdocs.zebra.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-12",
+      "name": "Microsoft 365 diagnóstico",
+      "category": "Suporte TI",
+      "description": "Confirme aplicação, versão e escopo; verifique status do serviço e licenciamento com administrador; preserve documentos antes de reparos.\nPalavras-chave: office excel word licença ativação",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/microsoft-365/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-13",
+      "name": "Windows Update",
+      "category": "Suporte TI",
+      "description": "Registre KB, código e versão; confira espaço e histórico de atualização. Utilize troubleshooting oficial antes de alterações no sistema.\nPalavras-chave: windows atualização erro update",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-14",
+      "name": "Rede Cisco",
+      "category": "Suporte TI",
+      "description": "Mapeie escopo e topologia; verifique status de interfaces com equipe autorizada; evite mudanças de configuração sem controle de mudança.\nPalavras-chave: switch vlan cisco rede",
+      "url": "https://www.cisco.com/c/pt_br/support/index.html",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-15",
+      "name": "MCP Google Developer Knowledge",
+      "category": "MCP e APIs",
+      "description": "Servidor MCP para consulta à documentação de desenvolvimento do Google; revise autenticação e ferramentas expostas.\nPalavras-chave: mcp google documentação ferramentas",
+      "url": "https://developers.google.com/knowledge/mcp",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-16",
+      "name": "MCP Google integração com agentes",
+      "category": "MCP e APIs",
+      "description": "Exemplo de integração de agentes próprios com documentação Google usando MCP remoto.\nPalavras-chave: mcp agente api google",
+      "url": "https://developers.google.com/knowledge/mcp-agent-integration",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-17",
+      "name": "MCP Registry",
+      "category": "MCP e APIs",
+      "description": "Diretório para descobrir servidores; confira origem, permissões e manutenção antes de instalar.\nPalavras-chave: mcp servidores catálogo",
+      "url": "https://registry.modelcontextprotocol.io/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-18",
+      "name": "Especificação MCP",
+      "category": "MCP e APIs",
+      "description": "Estude transporte, descoberta de ferramentas, recursos e autorização; implemente menor privilégio.\nPalavras-chave: mcp protocolo resources tools prompts",
+      "url": "https://modelcontextprotocol.io/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-19",
+      "name": "Microsoft MCP for Beginners",
+      "category": "MCP e APIs",
+      "description": "Curso aberto para praticar servidores e clientes MCP em laboratório.\nPalavras-chave: mcp curso python javascript",
+      "url": "https://github.com/microsoft/mcp-for-beginners/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-20",
+      "name": "OpenAI Developers",
+      "category": "MCP e APIs",
+      "description": "Documentação para criar aplicações, chamadas de modelos, ferramentas e avaliação.\nPalavras-chave: openai api sdk respostas agentes",
+      "url": "https://developers.openai.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-21",
+      "name": "Gemini API",
+      "category": "MCP e APIs",
+      "description": "Consulte autenticação, modelos, limites e exemplos na documentação oficial.\nPalavras-chave: gemini google api sdk",
+      "url": "https://ai.google.dev/gemini-api/docs",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-22",
+      "name": "Anthropic API",
+      "category": "MCP e APIs",
+      "description": "Referência para chamadas de modelos, ferramentas e integração; mantenha chaves no servidor.\nPalavras-chave: claude anthropic api sdk",
+      "url": "https://docs.anthropic.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-23",
+      "name": "Microsoft Graph",
+      "category": "MCP e APIs",
+      "description": "Automatize operações autorizadas com Microsoft 365; revise escopos e consentimento.\nPalavras-chave: graph api microsoft 365 oauth",
+      "url": "https://learn.microsoft.com/en-us/graph/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-24",
+      "name": "Notion API",
+      "category": "MCP e APIs",
+      "description": "Estude páginas, permissões e autenticação de integrações; nunca exponha tokens no HTML.\nPalavras-chave: notion integração api",
+      "url": "https://developers.notion.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-25",
+      "name": "Google Drive API",
+      "category": "MCP e APIs",
+      "description": "Referência para listar e gravar arquivos com escopos mínimos e autorização do usuário.\nPalavras-chave: drive api oauth backup",
+      "url": "https://developers.google.com/workspace/drive/api/guides/about-sdk",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-26",
+      "name": "OpenAPI",
+      "category": "MCP e APIs",
+      "description": "Especificação para documentar endpoints, schemas, erros e segurança.\nPalavras-chave: rest api swagger contrato",
+      "url": "https://spec.openapis.org/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-27",
+      "name": "Agent Skills",
+      "category": "Skills e agentes",
+      "description": "Estruture instruções reutilizáveis, exemplos e recursos; revise comandos e permissões.\nPalavras-chave: skill.md skills agentes",
+      "url": "https://agentskills.io/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-28",
+      "name": "LangChain e LangGraph",
+      "category": "Skills e agentes",
+      "description": "Tutoriais sobre agentes, recuperação de contexto e fluxos em grafos.\nPalavras-chave: rag agente graph contexto",
+      "url": "https://docs.langchain.com/oss/python/learn",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-29",
+      "name": "Google Gemini skills e MCP",
+      "category": "Skills e agentes",
+      "description": "Referência para conectar documentação Gemini aos agentes de programação.\nPalavras-chave: skills gemini agente",
+      "url": "https://ai.google.dev/gemini-api/docs/coding-agents",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-30",
+      "name": "CrewAI",
+      "category": "Skills e agentes",
+      "description": "Framework para orquestração de agentes; use tarefas limitadas e avaliação.\nPalavras-chave: agente multiagentes crew",
+      "url": "https://docs.crewai.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-31",
+      "name": "Hugging Face Agents",
+      "category": "Skills e agentes",
+      "description": "Aprenda fundamentos de agentes e ferramentas em laboratório.\nPalavras-chave: agentes curso modelos",
+      "url": "https://huggingface.co/learn/agents-course/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-32",
+      "name": "DataCamp tutoriais",
+      "category": "Estudos",
+      "description": "Biblioteca de tutoriais para aprender IA, dados e programação.\nPalavras-chave: datacamp curso inteligência artificial python sql",
+      "url": "https://www.datacamp.com/pt/tutorial",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-33",
+      "name": "DataCamp IA local",
+      "category": "Estudos",
+      "description": "Tutorial de ambiente local de IA com componentes integrados; valide versões e recursos do PC.\nPalavras-chave: ollama docker qdrant n8n rag",
+      "url": "https://www.datacamp.com/pt/tutorial/local-ai",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-34",
+      "name": "Microsoft Learn",
+      "category": "Estudos",
+      "description": "Trilhas de aprendizagem e documentação técnica para TI corporativa.\nPalavras-chave: certificação microsoft azure windows",
+      "url": "https://learn.microsoft.com/pt-br/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-35",
+      "name": "Hugging Face Learn",
+      "category": "Estudos",
+      "description": "Cursos e materiais práticos sobre modelos de linguagem e agentes.\nPalavras-chave: llm modelos transformers curso",
+      "url": "https://huggingface.co/learn",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-36",
+      "name": "Python documentação",
+      "category": "Estudos",
+      "description": "Referência da linguagem para automação, scripts e integração de APIs.\nPalavras-chave: python programação curso",
+      "url": "https://docs.python.org/pt-br/3/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-37",
+      "name": "MDN Web Docs",
+      "category": "Estudos",
+      "description": "Documentação de desenvolvimento web e APIs de navegador.\nPalavras-chave: html css javascript web pwa",
+      "url": "https://developer.mozilla.org/pt-BR/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-38",
+      "name": "n8n documentação",
+      "category": "Automações",
+      "description": "Crie fluxos de integração e IA com credenciais protegidas e tratamento de erros.\nPalavras-chave: n8n workflow webhook automação",
+      "url": "https://docs.n8n.io/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-39",
+      "name": "Power Automate",
+      "category": "Automações",
+      "description": "Documentação para fluxos, aprovações e conectores Microsoft.\nPalavras-chave: power automate fluxo approvals",
+      "url": "https://learn.microsoft.com/en-us/power-automate/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-40",
+      "name": "PowerShell",
+      "category": "Automações",
+      "description": "Referência de cmdlets, módulos e scripts; comece por operações somente leitura.\nPalavras-chave: powershell script windows terminal",
+      "url": "https://learn.microsoft.com/pt-br/powershell/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-41",
+      "name": "Docker",
+      "category": "Automações",
+      "description": "Documentação de ambientes isolados para testes de serviços e IA local.\nPalavras-chave: docker containers laboratório",
+      "url": "https://docs.docker.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-42",
+      "name": "GitHub Actions",
+      "category": "Automações",
+      "description": "Automatize testes e entregas de código com segredos protegidos.\nPalavras-chave: github ci cd automação",
+      "url": "https://docs.github.com/en/actions",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-43",
+      "name": "OWASP GenAI Security",
+      "category": "Segurança",
+      "description": "Estude riscos de aplicações generativas e mitigação; trate resultados externos como dados não confiáveis.\nPalavras-chave: prompt injection llm segurança owasp",
+      "url": "https://genai.owasp.org/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-44",
+      "name": "NIST AI RMF",
+      "category": "Segurança",
+      "description": "Estrutura de gestão de risco de IA para planejamento e avaliação.\nPalavras-chave: governança risco inteligência artificial",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-45",
+      "name": "CISA",
+      "category": "Segurança",
+      "description": "Referências públicas de defesa, vulnerabilidades e boas práticas.\nPalavras-chave: segurança ciber incidentes",
+      "url": "https://www.cisa.gov/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-46",
+      "name": "ITIL",
+      "category": "Carreira",
+      "description": "Consulte formação oficial de gestão de serviços; aplique incidentes, problemas e melhoria contínua.\nPalavras-chave: itil gestão serviço incidente problema mudança sla",
+      "url": "https://www.peoplecert.org/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-47",
+      "name": "Microsoft Credentials",
+      "category": "Carreira",
+      "description": "Planeje trilhas de certificação de acordo com sua função e experiência.\nPalavras-chave: certificação azure microsoft carreira",
+      "url": "https://learn.microsoft.com/credentials/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-48",
+      "name": "Ollama",
+      "category": "Ferramentas",
+      "description": "Execute modelos localmente conforme hardware e licença; avalie qualidade e privacidade.\nPalavras-chave: llm local modelos",
+      "url": "https://ollama.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-49",
+      "name": "LM Studio",
+      "category": "Ferramentas",
+      "description": "Experimente modelos locais e interfaces compatíveis; confira requisitos do equipamento.\nPalavras-chave: ia local llm",
+      "url": "https://lmstudio.ai/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-50",
+      "name": "Hugging Face Hub",
+      "category": "Ferramentas",
+      "description": "Explore modelos e datasets; verifique licença, origem e requisitos.\nPalavras-chave: modelos datasets open source",
+      "url": "https://huggingface.co/models",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-51",
+      "name": "Mistral",
+      "category": "Ferramentas",
+      "description": "Explore modelos e documentação de desenvolvimento.\nPalavras-chave: llm modelo api",
+      "url": "https://mistral.ai/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-52",
+      "name": "Qwen",
+      "category": "Ferramentas",
+      "description": "Explore modelos e documentação; confira licenças específicas.\nPalavras-chave: llm modelo aberto",
+      "url": "https://qwenlm.github.io/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-53",
+      "name": "DeepSeek",
+      "category": "Ferramentas",
+      "description": "Avalie modelos e políticas de dados antes de uso corporativo.\nPalavras-chave: llm código api",
+      "url": "https://www.deepseek.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-54",
+      "name": "Qdrant",
+      "category": "Ferramentas",
+      "description": "Banco vetorial para recuperação de conhecimento; teste com dados sintéticos.\nPalavras-chave: rag vetores busca semântica",
+      "url": "https://qdrant.tech/documentation/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-55",
+      "name": "Chroma",
+      "category": "Ferramentas",
+      "description": "Banco de embeddings para protótipos de recuperação de documentos.\nPalavras-chave: rag embeddings vetor",
+      "url": "https://docs.trychroma.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-56",
+      "name": "Midjourney",
+      "category": "Ferramentas",
+      "description": "Ferramenta de geração visual; verifique direitos e limites de uso.\nPalavras-chave: imagem geração design",
+      "url": "https://www.midjourney.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-57",
+      "name": "Adobe Firefly",
+      "category": "Ferramentas",
+      "description": "Ferramenta de criação visual; valide termos de uso e privacidade.\nPalavras-chave: imagem design geração",
+      "url": "https://firefly.adobe.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-58",
+      "name": "ElevenLabs",
+      "category": "Ferramentas",
+      "description": "Ferramenta de síntese de voz; use somente vozes autorizadas.\nPalavras-chave: áudio voz tts",
+      "url": "https://elevenlabs.io/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-59",
+      "name": "Runway",
+      "category": "Ferramentas",
+      "description": "Ferramenta de vídeo generativo; verifique limites e direitos.\nPalavras-chave: vídeo geração",
+      "url": "https://runwayml.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-60",
+      "name": "Perplexity API",
+      "category": "Ferramentas",
+      "description": "Documentação de pesquisa programática com fontes.\nPalavras-chave: pesquisa busca api",
+      "url": "https://docs.perplexity.ai/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-61",
+      "name": "Make",
+      "category": "Ferramentas",
+      "description": "Plataforma de automação visual; revise permissões de conectores.\nPalavras-chave: automação integração workflow",
+      "url": "https://www.make.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-62",
+      "name": "Zapier",
+      "category": "Ferramentas",
+      "description": "Plataforma de integração de aplicativos e automação de tarefas.\nPalavras-chave: automação integração workflow",
+      "url": "https://zapier.com/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-63",
+      "name": "OpenAI notícias",
+      "category": "AI Radar",
+      "description": "Fonte institucional para acompanhar atualizações; confira data e disponibilidade.\nPalavras-chave: novidades lançamentos ia",
+      "url": "https://openai.com/news/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-64",
+      "name": "Anthropic notícias",
+      "category": "AI Radar",
+      "description": "Fonte institucional para acompanhar lançamentos e segurança.\nPalavras-chave: claude novidades lançamentos",
+      "url": "https://www.anthropic.com/news",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-65",
+      "name": "Google AI blog",
+      "category": "AI Radar",
+      "description": "Fonte institucional de novidades em IA.\nPalavras-chave: gemini notícias lançamentos",
+      "url": "https://blog.google/technology/ai/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-66",
+      "name": "Hugging Face blog",
+      "category": "AI Radar",
+      "description": "Artigos técnicos e lançamentos; avalie autoria e data.\nPalavras-chave: open source notícias modelos",
+      "url": "https://huggingface.co/blog",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-67",
+      "name": "Experimento RAG",
+      "category": "Laboratório",
+      "description": "Crie corpus sintético, perguntas de teste e métricas de precisão de recuperação; compare respostas com fontes.\nPalavras-chave: rag embeddings documentos",
+      "url": "https://docs.langchain.com/oss/python/learn",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-68",
+      "name": "Experimento MCP",
+      "category": "Laboratório",
+      "description": "Crie ferramenta somente leitura sobre dados fictícios, teste entradas inválidas e registre chamadas.\nPalavras-chave: mcp servidor ferramenta local",
+      "url": "https://github.com/microsoft/mcp-for-beginners/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-69",
+      "name": "Experimento API REST",
+      "category": "Laboratório",
+      "description": "Teste endpoint público autorizado, registre status HTTP e trate timeout e rate limit.\nPalavras-chave: api rest http json",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-70",
+      "name": "Experimento PowerShell",
+      "category": "Laboratório",
+      "description": "Em laboratório execute Get-ComputerInfo e Get-Volume; compare resultados com inventário esperado.\nPalavras-chave: script inventário diagnóstico",
+      "url": "https://learn.microsoft.com/pt-br/powershell/",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-71",
+      "name": "Prompt engenharia de contexto",
+      "category": "Prompts",
+      "description": "Atue como especialista em contexto. Separe instruções de dados, cite fontes, indique lacunas e valide respostas com exemplos.\nPalavras-chave: prompt contexto rag",
+      "url": "https://docs.langchain.com/oss/python/learn",
+      "status": "Pendente"
+    },
+    {
+      "id": "kb3-72",
+      "name": "Prompt segurança de IA",
+      "category": "Prompts",
+      "description": "Avalie entradas externas, riscos de exposição e escopos; proponha testes defensivos com dados sintéticos.\nPalavras-chave: prompt injection segurança",
+      "url": "https://genai.owasp.org/",
+      "status": "Pendente"
+    }
+  ]
+}

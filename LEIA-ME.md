@@ -1,0 +1,2 @@
+# AI Hub Pro v3
+Abra index.html para uso local. Para PWA, publique todos os arquivos em hospedagem HTTPS ou teste em localhost. Exporte backup JSON da versão anterior e importe se necessário; o catálogo v3 está no arquivo acervo-v3.json. A importação substitui os registros: exporte antes. Busca local por palavras-chave, links para busca externa, geradores de prompts por modelos (sem API de IA). Notion e Obsidian via links e Markdown; sem sincronização automática. Não insira dados corporativos sensíveis.
