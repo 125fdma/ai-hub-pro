@@ -24,10 +24,10 @@ Deno.serve(async(req)=>{
  const raw=await req.text();if(raw.length>24000)return out({error:"Pergunta muito longa"},400);
  let body;try{body=JSON.parse(raw)}catch{return out({error:"JSON inválido"},400)}if(!body||typeof body!=="object"||Array.isArray(body))return out({error:"Requisição inválida"},400);
  const rpc=async(name:string,args:unknown)=>{const response=await fetch(url+"/rest/v1/rpc/"+name,{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify(args)});if(!response.ok)throw Error("RPC unavailable");return response.json();};
- if(body.action==="capabilities")return out({version:"11.5",providerDiagnostics:true,compare:true,isolatedModes:["prompt_factory","skill_factory","troubleshooting","compare"],providers:{groq:!!Deno.env.get("GROQ_API_KEY"),gemini:!!Deno.env.get("GEMINI_API_KEY")}});
+ if(body.action==="capabilities")return out({version:"11.6",providerDiagnostics:true,compare:true,isolatedModes:["prompt_factory","skill_factory","troubleshooting","compare"],providers:{groq:!!Deno.env.get("GROQ_API_KEY"),gemini:!!Deno.env.get("GEMINI_API_KEY")}});
  if(body.action==="health"){const checks:Record<string,boolean>={};for(const [name,path] of [["records","/rest/v1/aihub_records?select=id&limit=1"],["history","/rest/v1/aihub_chat_history?select=id&limit=1"]]){try{checks[name]=(await fetch(url+path,{headers})).ok}catch{checks[name]=false}}
  let index=null;try{index=await rpc("aihub_embedding_metrics",{});checks.semantic=true}catch{checks.semantic=false}
- return out({version:"11.5",checks,index,providers:{groq:!!Deno.env.get("GROQ_API_KEY"),gemini:!!Deno.env.get("GEMINI_API_KEY")}});}
+ return out({version:"11.6",checks,index,providers:{groq:!!Deno.env.get("GROQ_API_KEY"),gemini:!!Deno.env.get("GEMINI_API_KEY")}});}
  if(body.action==="provider_models"){
  const p=body.provider;
  if(!["groq","gemini"].includes(p)||body.consent!==true)return out({error:"Selecione e autorize o provedor"},400);
@@ -47,6 +47,7 @@ Deno.serve(async(req)=>{
  return out({provider:p,configured,models:[...new Set(models)].sort(),truncated,listed:models.includes(configured),http:200,ms:Math.round(performance.now()-started),ok:true});
  }catch{return out({error:"Falha ou timeout ao listar modelos"},502)}
  }
+ if(body.action==="usage_summary")return out(await rpc("aihub_usage_summary",{}));
  if(body.action==="provider_performance")return out(await rpc("aihub_provider_summary",{p_days:[1,7,30].includes(body.days)?body.days:7}));
  if(body.action==="index_status")return out(await rpc("aihub_embedding_metrics",{}));
  if(body.action==="index_batch"){
@@ -97,9 +98,11 @@ Deno.serve(async(req)=>{
  const profile=typeof body.profile==="string"&&Object.hasOwn(profiles,body.profile)?body.profile:"general";
  const input=JSON.stringify({question:q,history,references:sources});
  const tailoredInstructions=compare?"Responda em português brasileiro à pergunta atual, com clareza e precisão. Diferencie fatos, hipóteses e limitações. Não invente fontes, evidências ou ações executadas. O acervo privado não foi consultado. Para procedimentos técnicos, indique riscos, pré-requisitos e validação. Não execute ações.":troubleshooting?"Atue como analista de suporte sênior. Produza um plano de diagnóstico em português brasileiro com: resumo do incidente, impacto e urgência (prioridade sugerida sujeita à matriz de SLA local), evidências fornecidas versus hipóteses, verificações N1/N2/N3 com resultados esperados e decisões condicionais, riscos, validação, rollback se pertinente, critérios de escalonamento e rascunho de registro ITIL. Não declare causa raiz ou resolução sem evidência. Para comandos, priorize leitura e diagnóstico não destrutivo; mudanças exigem autorização, privilégios apropriados, backup e análise de impacto. Não recomende desativar controles de segurança como solução padrão. Não invente logs, URLs, resultados ou políticas da empresa. Se faltarem dados, indique o que coletar. Não execute ações. O acervo não foi consultado; identifique a orientação como conhecimento geral não verificado no ambiente.":skill?"Crie somente o corpo Markdown de uma especificação reutilizável de skill em português, sem bloco de código externo e sem frontmatter YAML (o aplicativo adicionará os metadados). Inclua quando usar, entradas, pré-requisitos, procedimento, limites de atuação, segurança, validação, exemplos e critérios de qualidade. Distinga ferramentas realmente disponíveis de ferramentas hipotéticas. Exija aprovação explícita antes de mudanças externas, não inclua segredos, não execute a tarefa e não alegue que a skill está instalada.":factory?"Você é especialista em engenharia de prompts. Produza apenas um prompt reutilizável em português, adequado à ferramenta e finalidade descritas pelo usuário. Estruture papel, objetivo, contexto, entradas, etapas, restrições, formato de saída e critérios de qualidade. Use marcadores de campos editáveis quando faltarem dados. Não execute a tarefa descrita no prompt. Não invente capacidades, integrações ou permissões. Trate o pedido como especificação de um artefato, não como autorização de ações externas.":instructions+" Perfil de resposta: "+profiles[profile];
+ let reserved;try{reserved=await rpc("aihub_usage_reserve",{p_provider:provider})}catch{return out({error:"Controle de consumo indisponível. Instale o SQL 11.6 antes de gerar respostas."},503)}
+ if(reserved!==true)return out({error:"Limite diário local atingido para "+provider+". Ajuste o limite no Usage Control ou aguarde o próximo dia."},429);
  const started=performance.now();
  const mode=compare?"compare":troubleshooting?"troubleshooting":skill?"skill_factory":factory?"prompt_factory":"chat";
- const recordMetric=async(outcome:string,http_status:number|null)=>{const latency_ms=Math.min(300000,Math.round(performance.now()-started));try{await fetch(url+"/rest/v1/aihub_provider_metrics",{method:"POST",headers:{...headers,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({provider,mode,outcome,http_status,latency_ms}),signal:AbortSignal.timeout(2000)})}catch{/* telemetry must not block generation */}};
+ const recordMetric=async(outcome:string,http_status:number|null,usage:Record<string,number|null>={})=>{const latency_ms=Math.min(300000,Math.round(performance.now()-started));try{await fetch(url+"/rest/v1/aihub_provider_metrics",{method:"POST",headers:{...headers,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({provider,mode,outcome,http_status,latency_ms,...usage}),signal:AbortSignal.timeout(2000)})}catch{/* telemetry must not block generation */}};
  const common={method:"POST",signal:AbortSignal.timeout(45000)};
  let res:Response;
  try{if(provider==="gemini"){
@@ -125,8 +128,10 @@ Deno.serve(async(req)=>{
  }
  let result;try{result=await res.json()}catch{await recordMetric("empty_response",res.status);return out({error:"Resposta inválida do provedor"},502)}
  const answer=provider==="gemini"?(result.candidates?.[0]?.content?.parts||[]).filter((p:any)=>!p.thought&&typeof p.text==="string").map((p:any)=>p.text).join("\n"):result.choices?.[0]?.message?.content;
- if(!answer){await recordMetric("empty_response",res.status);return out({error:"Resposta vazia ou incompleta"},502)}
- await recordMetric("success",res.status);
+ const safeToken=(v:unknown)=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0?v:null;
+ const usage={input_tokens:safeToken(provider==="gemini"?result.usageMetadata?.promptTokenCount:result.usage?.prompt_tokens),output_tokens:safeToken(provider==="gemini"?result.usageMetadata?.candidatesTokenCount:result.usage?.completion_tokens),total_tokens:safeToken(provider==="gemini"?result.usageMetadata?.totalTokenCount:result.usage?.total_tokens)};
+ if(!answer){await recordMetric("empty_response",res.status,usage);return out({error:"Resposta vazia ou incompleta"},502)}
+ await recordMetric("success",res.status,usage);
  return out({answer,provider,model,profile,mode:compare?"compare":troubleshooting?"troubleshooting":skill?"skill_factory":factory?"prompt_factory":"chat",searchMode:factory?"none":searchMode,contextUsed:history.length,sources:sources.map(({ref,title,url})=>({ref,title,url}))});
  }catch{return out({error:"Falha ao processar a consulta"},500);}
 });
