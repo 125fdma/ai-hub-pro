@@ -53,7 +53,20 @@ Deno.serve(async(req)=>{
  }else{
  res=await fetch("https://api.openai.com/v1/responses",{...common,headers:{Authorization:"Bearer "+api,"Content-Type":"application/json"},body:JSON.stringify({model,store:false,max_output_tokens:1200,instructions,input})});
  }
- if(!res.ok){const hint=res.status===429?"Limite ou créditos insuficientes":res.status===401||res.status===403?"Chave ou permissão inválida":res.status===404?"Modelo indisponível":"Falha do provedor";return out({error:provider+": "+hint+" (HTTP "+res.status+"). Nenhum outro provedor foi acionado."},502);}
+ if(!res.ok){
+ const hint=res.status===429?"Limite ou créditos insuficientes":res.status===401||res.status===403?"Chave ou permissão inválida":res.status===404?"Modelo indisponível":"Falha do provedor";
+ let diagnostic="";
+ try{
+ const e=await res.json();
+ const status=String(e.error?.status||e.error?.code||"");
+ const reason=Array.isArray(e.error?.details)?e.error.details.map((d:any)=>String(d.reason||"")).find((v:string)=>/^[A-Z0-9_]{1,80}$/.test(v)):"";
+ const msg=String(e.error?.message||"").toLowerCase();
+ const safeStatus=/^[A-Za-z0-9_]{1,80}$/.test(status)?status:"";
+ const category=/api.key.*(invalid|not valid|expired)/.test(msg)?"Chave inválida ou expirada":/location|region|country/.test(msg)?"Restrição regional":/billing|paid|payment|free tier|prepay/.test(msg)?"Restrição de faturamento ou nível gratuito":/system.instruction/.test(msg)?"Parâmetro systemInstruction rejeitado":/max.output.tokens|generation.config/.test(msg)?"Configuração de geração rejeitada":/model/.test(msg)?"Verifique o modelo e a operação suportada":"";
+ diagnostic=[safeStatus,reason,category].filter(Boolean).join(" · ");
+ }catch{}
+ return out({error:provider+": "+hint+" (HTTP "+res.status+")"+(diagnostic?" · "+diagnostic:"")+". Nenhum outro provedor foi acionado."},502);
+ }
  const result=await res.json();
  const answer=provider==="gemini"?(result.candidates?.[0]?.content?.parts||[]).filter((p:any)=>!p.thought&&typeof p.text==="string").map((p:any)=>p.text).join("\n"):provider==="groq"?result.choices?.[0]?.message?.content:(result.output||[]).flatMap((x:any)=>x.content||[]).filter((x:any)=>x.type==="output_text").map((x:any)=>x.text).join("\n");
  if(!answer)return out({error:"Resposta vazia ou incompleta"},502);
