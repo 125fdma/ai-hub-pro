@@ -24,10 +24,29 @@ Deno.serve(async(req)=>{
  const raw=await req.text();if(raw.length>24000)return out({error:"Pergunta muito longa"},400);
  let body;try{body=JSON.parse(raw)}catch{return out({error:"JSON inválido"},400)}if(!body||typeof body!=="object"||Array.isArray(body))return out({error:"Requisição inválida"},400);
  const rpc=async(name:string,args:unknown)=>{const response=await fetch(url+"/rest/v1/rpc/"+name,{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify(args)});if(!response.ok)throw Error("RPC unavailable");return response.json();};
- if(body.action==="capabilities")return out({version:"11.0",compare:true,isolatedModes:["prompt_factory","skill_factory","troubleshooting","compare"],providers:{groq:!!Deno.env.get("GROQ_API_KEY"),gemini:!!Deno.env.get("GEMINI_API_KEY"),openai:!!Deno.env.get("OPENAI_API_KEY")}});
+ if(body.action==="capabilities")return out({version:"11.3",providerDiagnostics:true,compare:true,isolatedModes:["prompt_factory","skill_factory","troubleshooting","compare"],providers:{groq:!!Deno.env.get("GROQ_API_KEY"),gemini:!!Deno.env.get("GEMINI_API_KEY"),openai:!!Deno.env.get("OPENAI_API_KEY")}});
  if(body.action==="health"){const checks:Record<string,boolean>={};for(const [name,path] of [["records","/rest/v1/aihub_records?select=id&limit=1"],["history","/rest/v1/aihub_chat_history?select=id&limit=1"]]){try{checks[name]=(await fetch(url+path,{headers})).ok}catch{checks[name]=false}}
  let index=null;try{index=await rpc("aihub_embedding_metrics",{});checks.semantic=true}catch{checks.semantic=false}
- return out({version:"11.0",checks,index,providers:{groq:!!Deno.env.get("GROQ_API_KEY"),gemini:!!Deno.env.get("GEMINI_API_KEY"),openai:!!Deno.env.get("OPENAI_API_KEY")}});}
+ return out({version:"11.3",checks,index,providers:{groq:!!Deno.env.get("GROQ_API_KEY"),gemini:!!Deno.env.get("GEMINI_API_KEY"),openai:!!Deno.env.get("OPENAI_API_KEY")}});}
+ if(body.action==="provider_models"){
+ const p=body.provider;
+ if(!["groq","gemini","openai"].includes(p)||body.consent!==true)return out({error:"Selecione e autorize o provedor"},400);
+ const cfg=p==="gemini"?["GEMINI_API_KEY","GEMINI_MODEL","gemini-2.5-flash"]:p==="groq"?["GROQ_API_KEY","GROQ_MODEL","openai/gpt-oss-20b"]:["OPENAI_API_KEY","AIHUB_MODEL","gpt-5.4-mini"];
+ const secret=Deno.env.get(cfg[0]),configured=Deno.env.get(cfg[1])||cfg[2];
+ if(!secret)return out({error:"Chave ausente"},503);
+ const started=performance.now();let models:string[]=[];let page="",truncated=false;
+ try{for(let i=0;i<5;i++){
+ const endpoint=p==="gemini"?"https://generativelanguage.googleapis.com/v1beta/models?pageSize=100"+(page?"&pageToken="+encodeURIComponent(page):""):p==="groq"?"https://api.groq.com/openai/v1/models":"https://api.openai.com/v1/models";
+ const response=await fetch(endpoint,{headers:p==="gemini"?{"x-goog-api-key":secret}:{Authorization:"Bearer "+secret},signal:AbortSignal.timeout(12000)});
+ const data=await response.json();
+ if(!response.ok){const code=String(data.error?.status||data.error?.code||"");return out({provider:p,configured,http:response.status,code:/^[A-Za-z0-9_]{1,80}$/.test(code)?code:"",models:[],ms:Math.round(performance.now()-started),ok:false});}
+ const items=p==="gemini"?(data.models||[]).filter((m:any)=>m.supportedGenerationMethods?.includes("generateContent")).map((m:any)=>String(m.name).replace(/^models\//,"")):(data.data||[]).map((m:any)=>String(m.id));
+ models.push(...items.filter((m:string)=>/^[a-zA-Z0-9._/-]{1,150}$/.test(m)));
+ page=p==="gemini"?String(data.nextPageToken||""):"";if(!page)break;if(i===4)truncated=true;
+ }
+ return out({provider:p,configured,models:[...new Set(models)].sort(),truncated,listed:models.includes(configured),http:200,ms:Math.round(performance.now()-started),ok:true});
+ }catch{return out({error:"Falha ou timeout ao listar modelos"},502)}
+ }
  if(body.action==="index_status")return out(await rpc("aihub_embedding_metrics",{}));
  if(body.action==="index_batch"){
  const pending=await rpc("aihub_embedding_pending",{batch_size:8});let indexed=0,failed=0;
