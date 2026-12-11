@@ -1,0 +1,67 @@
+name: Nexus Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'admin.html'
+      - 'index.html'
+      - 'manifest.json'
+      - 'sw.js'
+      - 'icon-192.png'
+      - 'icon-512.png'
+      - '.github/workflows/nexus-pages.yml'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate public files and prepare static artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          for file in admin.html index.html manifest.json sw.js icon-192.png icon-512.png; do
+            test -s "$file"
+            cp "$file" _site/
+          done
+          node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('_site/admin.html','utf8');
+          if (!html.includes('NEXUS CONTROL')) throw Error('Nexus interface missing');
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          let checked = 0;
+          for (const [,attrs,code] of scripts) {
+            if (/\bsrc\s*=|type\s*=\s*["']module["']/i.test(attrs)) continue;
+            if (code.trim()) { new vm.Script(code); checked++; }
+          }
+          if (!checked) throw Error('No inline script validated');
+          JSON.parse(fs.readFileSync('_site/manifest.json','utf8'));
+          new vm.Script(fs.readFileSync('_site/sw.js','utf8'));
+          console.log('Validated Nexus HTML, JavaScript, manifest and public asset list.');
+          NODE
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy static website
+        id: deployment
+        uses: actions/deploy-pages@v4
